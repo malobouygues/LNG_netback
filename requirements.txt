@@ -1,6 +1,0 @@
-pandas
-numpy
-duckdb
-matplotlib
-jupyterlab        # to run the two notebooks
-# src/download.py alone needs openpyxl (the DOE workbook) and tvDatafeed: pip install git+https://github.com/rongardF/tvdatafeed.git

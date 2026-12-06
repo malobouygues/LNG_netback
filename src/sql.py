@@ -46,7 +46,7 @@ def build():
                 ingested_at TIMESTAMP,   -- UTC, when the file was last downloaded
                 PRIMARY KEY (file, trade_date)
             )""")
-        before = con.sql("SELECT COUNT(*) FROM raw_settles").fetchone()[0]
+        before = con.execute("SELECT COUNT(*) FROM raw_settles").fetchone()[0]
         for path in sorted(c.DATA.glob("lng/*.csv")) + sorted(c.DATA.glob("freight/*.csv")):
             ingested_at = datetime.fromtimestamp(path.stat().st_mtime, timezone.utc)
             ingested_at = ingested_at.replace(tzinfo=None, microsecond=0)
@@ -56,7 +56,7 @@ def build():
                 FROM read_csv('{path}', header = false,
                               columns = {{'trade_date': 'DATE', 'settle': 'DOUBLE'}})
                 ON CONFLICT DO NOTHING""", [f"{path.parent.name}/{path.name}", ingested_at])
-        after = con.sql("SELECT COUNT(*) FROM raw_settles").fetchone()[0]
+        after = con.execute("SELECT COUNT(*) FROM raw_settles").fetchone()[0]
         print(f"{after - before:,} rows added to raw_settles, {after:,} in total")
 
         # JKMH2025 -> JKM, March 2025
@@ -89,7 +89,7 @@ def build():
             WHERE "Activity" = 'Exports' AND "Mode of Transport" = 'Vessel'
               AND ("Point of Entry or Exit" LIKE '%, LA' OR "Point of Entry or Exit" LIKE '%, TX')
               AND "Arrival/Departure Date" IS NOT NULL""")
-        print(f"{con.sql('SELECT COUNT(*) FROM raw_cargoes').fetchone()[0]:,} rows in raw_cargoes")
+        print(f"{con.execute('SELECT COUNT(*) FROM raw_cargoes').fetchone()[0]:,} rows in raw_cargoes")
 
 
 if __name__ == "__main__":

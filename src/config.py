@@ -40,10 +40,10 @@ PANAMA_USD = 1.85 * (300_000 + 2.05 * 174_000)
 ROUTES = {
     "tokyo_panama": {"price": "JKM", "freight": "BLNG3", "delivery_lag": 1,
                      "laden_days": 25, "canal_usd": PANAMA_USD},  # BLNG3's 53-day round voyage
-    "tokyo_cape": {"price": "JKM", "freight": "BLNG3", "delivery_lag": 1,
+    "tokyo_cape": {"price": "JKM", "freight": "BLNG3", "delivery_lag": 2,  # mid-M + 45 days
                    "laden_days": 45, "canal_usd": 0},  # 9 cargoes in 10 in 2025-26
     "rotterdam": {"price": "NWM", "freight": "BLNG2", "delivery_lag": 0,
-                  "laden_days": 15, "canal_usd": 0},
+                  "laden_days": 12.5, "canal_usd": 0},  # BLNG2's 28-day round voyage
 }
 
 # DOE destinations; other countries are left out
