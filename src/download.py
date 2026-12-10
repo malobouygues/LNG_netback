@@ -1,11 +1,3 @@
-"""Fetch the raw csv files into data/. Settles come from TradingView, one file per contract,
-and need tvDatafeed; nothing else does, and the csv files are committed, so the repo never has
-to run this. Settle files only grow: a rerun adds the settles printed since the last one and
-rewrites nothing. The DOE cargo list is republished whole every month and replaces its file.
-
-    python -m src.download
-"""
-
 import io
 import os
 import re
@@ -17,10 +9,12 @@ from tvDatafeed import Interval, TvDatafeed
 
 from src import config as c
 
-FEEDS = {"JKM": ("JKM", "NYMEX", "lng"), "NWM": ("NWM", "NYMEX", "lng"),
-         "BLNG2": ("BG2", "NYMEX", "freight"), "BLNG3": ("BG3", "NYMEX", "freight")}
+SYMBOLS = {"JKM": "JKM", "NWM": "NWM", "BLNG2": "BG2", "BLNG3": "BG3"}
+FOLDERS = {"JKM": "lng", "NWM": "lng", "BLNG2": "freight", "BLNG3": "freight"}
+EXCHANGE = "NYMEX"
 DOE = "https://www.energy.gov/hgeo/articles/natural-gas-imports-and-exports-monthly-"
-MONTHS = (-12, 4)
+MONTHS_BACK = 12
+MONTHS_AHEAD = 4
 BARS = 100
 
 
@@ -33,8 +27,7 @@ def get(tv, symbol, exchange):
 
 
 def save(bars, path):
-    """Append the new settles to the contract's file. A date already on file keeps its first
-    print: the vendor serves only the last BARS days, and a settle is not meant to change."""
+    """Append the new settles to the contract's file; a date already on file keeps its first print."""
     # bars are stamped at the open, the evening before: +6h
     new = bars["close"]
     new.index = (new.index + pd.Timedelta(hours=6)).normalize()
@@ -50,9 +43,8 @@ def save(bars, path):
 
 
 def doe():
-    """Every US LNG cargo since 2016, from DOE's Natural Gas Imports and Exports Monthly. The
-    workbook name carries its date range, so the link is read off the year's page; the one
-    sheet used is kept as csv, columns as published. curl, because energy.gov refuses urllib."""
+    """Every US LNG cargo since 2016, from DOE's Natural Gas Imports and Exports Monthly."""
+    # energy.gov refuses urllib; the workbook link is read off the year's page
     curl = ["curl", "-sS", "-L", "--retry", "3", "--max-time", "300", "-A", "Mozilla/5.0"]
     year = pd.Timestamp.now().year
     page = subprocess.run(curl + [DOE + str(year)], capture_output=True, check=True).stdout
@@ -72,14 +64,14 @@ def main():
     time.tzset()
     tv = TvDatafeed()
     now = pd.Timestamp.now().to_period("M")
-    for product, (symbol, exchange, folder) in FEEDS.items():
-        for month in pd.period_range(now + MONTHS[0], now + MONTHS[1], freq="M"):
+    for product in SYMBOLS:
+        for month in pd.period_range(now - MONTHS_BACK, now + MONTHS_AHEAD, freq="M"):
             code = f"{c.MONTH_CODES[month.month - 1]}{month.year}"
-            bars = get(tv, symbol + code, exchange)
+            bars = get(tv, SYMBOLS[product] + code, EXCHANGE)
             if bars is None:
                 print(f"{product}{code}: nothing returned, skipped")
                 continue
-            save(bars, c.DATA / folder / f"{product}{code}.csv")
+            save(bars, c.DATA / FOLDERS[product] / f"{product}{code}.csv")
             print(f"{product}{code}: {len(bars)} rows")
 
 

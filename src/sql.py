@@ -1,21 +1,3 @@
-"""Load the raw csv files into data/lng.duckdb, and read it back.
-
-    python -m src.sql
-
-Two layers. raw_settles holds the files as they are: one row per file and trade date, stamped
-with ingested_at, the time the file was last downloaded. Loading is idempotent: the primary key
-is the file and the trade date, a row already there is left alone, so running it twice adds
-nothing and a settle keeps its first print.
-
-futures is the clean layer, a view on raw_settles: the contract is the file name, product,
-month code and year, so JKMH2025.csv is March 2025 JKM, and each settle carries its unit. It
-keeps the trade date on the file; when a print became readable is data.py's business.
-
-raw_cargoes is DOE's list of every US LNG cargo, as published. DOE republishes the whole list
-every month, so the table is replaced, which is idempotent too. cargoes is its clean view: the
-cargoes that left the Gulf coast by ship, with the region each went to.
-"""
-
 from datetime import datetime, timezone
 
 import duckdb
@@ -30,13 +12,11 @@ def query(sql):
 
 
 def write(table, df):
-    """Replace one derived table (the panel) with a frame."""
     with duckdb.connect(c.DB) as con:
         con.execute(f"CREATE OR REPLACE TABLE {table} AS SELECT * FROM df")
 
 
 def build():
-    """Load the csv files into raw_settles and (re)create the futures view."""
     with duckdb.connect(c.DB) as con:
         con.execute("""
             CREATE TABLE IF NOT EXISTS raw_settles (

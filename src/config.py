@@ -1,6 +1,3 @@
-"""Paths, the contract naming convention, when each market's print becomes readable, and every
-physical and financial assumption behind the voyage, each with its unit and its source."""
-
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -10,13 +7,13 @@ DB = DATA / "lng.duckdb"
 MONTH_CODES = "FGHJKMNQUVXZ"  # JKMH2025 = March 2025
 
 # local close of each print, converted to UTC
-CLOSE = {"JKM": ("Asia/Singapore", "16:30:00"),
-         "NWM": ("Europe/London", "16:30:00"),
-         "BLNG2": ("Europe/London", "16:00:00"),
-         "BLNG3": ("Europe/London", "16:00:00")}
+CLOSE_TZ = {"JKM": "Asia/Singapore", "NWM": "Europe/London",
+            "BLNG2": "Europe/London", "BLNG3": "Europe/London"}
+CLOSE_TIME = {"JKM": "16:30:00", "NWM": "16:30:00", "BLNG2": "16:00:00", "BLNG3": "16:00:00"}
 
 # each row is anchored at the NY close
-ASOF = ("America/New_York", "17:00:00")
+ASOF_TZ = "America/New_York"
+ASOF_TIME = "17:00:00"
 
 TOLERANCE = "5D"
 
